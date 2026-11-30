@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blush To-Do List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF4F8;--bg2:#F3E9FF;--surf:rgba(255,255,255,.78);--ink:#2A1538;--mut:#6B5578;
+  --line:rgba(155,93,229,.25);--a:#E5487F;--b:#9B5DE5;--on:#fff;--hi:#E5487F;--md:#F59E0B;--lo:#2FA37A;
+  --disp:'Fraunces','Georgia',serif;--body:'DM Sans','Segoe UI',Arial,sans-serif;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150A1E;--bg2:#241036;--surf:rgba(46,24,64,.7);--ink:#FDEBF4;--mut:#C9B2D8;
+  --line:rgba(199,155,255,.28);--a:#FF7FB0;--b:#C79BFF;--on:#2A0F1E;--hi:#FF7FB0;--md:#FBBF24;--lo:#5EDDB0;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#150A1E;--bg2:#241036;--surf:rgba(46,24,64,.7);--ink:#FDEBF4;--mut:#C9B2D8;
+  --line:rgba(199,155,255,.28);--a:#FF7FB0;--b:#C79BFF;--on:#2A0F1E;--hi:#FF7FB0;--md:#FBBF24;--lo:#5EDDB0;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:var(--body);color:var(--ink);
+  background:linear-gradient(160deg,var(--bg),var(--bg2));display:flex;justify-content:center;padding:28px 16px 60px}
+.wrap{width:100%;max-width:640px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+h1{font-family:var(--disp);font-size:2.2rem;margin:0}
+h1 em{color:var(--a)}
+.sub{color:var(--mut);margin:2px 0 0;font-size:.95rem}
+button,input,select{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--a)}
+.btn.p{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border:0;font-weight:700}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.card{background:var(--surf);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:24px;padding:20px;
+  box-shadow:0 10px 40px rgba(155,93,229,.12)}
+form{display:grid;grid-template-columns:1fr auto auto;gap:10px}
+form input[type=text]{grid-column:1/-1}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 14px;min-width:0}
+form .btn.p{justify-self:end}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:18px 0 8px}
+.tabs{display:flex;gap:6px}
+.tabs button{padding:7px 14px;font-size:.9rem}
+.tabs button[aria-pressed="true"]{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border-color:transparent}
+.count{color:var(--mut);font-size:.9rem}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+li.done .t{text-decoration:line-through;color:var(--mut)}
+li input[type=checkbox]{width:20px;height:20px;accent-color:var(--a);flex:none;cursor:pointer}
+.m{flex:1;min-width:0}
+.t{word-break:break-word}
+.meta{display:flex;gap:8px;align-items:center;margin-top:3px;font-size:.78rem;color:var(--mut)}
+.pri{font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.pri::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pri.high{color:var(--hi)}.pri.medium{color:var(--md)}.pri.low{color:var(--lo)}
+.over{color:var(--hi);font-weight:700}
+.act{display:flex;gap:6px}
+.ic{border:1px solid var(--line);background:transparent;border-radius:10px;padding:5px 10px;cursor:pointer;font-size:.82rem}
+.ic:hover{border-color:var(--a);color:var(--a)}
+.edit{flex:1;display:flex;gap:8px;flex-wrap:wrap}
+.edit input[type=text]{flex:1 1 100%;min-width:0}
+.edit select,.edit input[type=date]{flex:1 1 120px}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+.foot{display:flex;justify-content:flex-end;margin-top:14px}
+@media (max-width:480px){form{grid-template-columns:1fr 1fr}form .btn.p{grid-column:1/-1;justify-self:stretch}h1{font-size:1.8rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>My <em>to-do list</em></h1><p class="sub">Add, edit, tick off and delete tasks. Saved in your browser.</p></div>
+    <button class="btn" id="tg" type="button" aria-label="Switch between light and dark theme">Theme</button>
+  </header>
+  <main class="card">
+    <form id="f" autocomplete="off">
+      <input type="text" id="in" placeholder="What needs doing?" maxlength="120" aria-label="New task" required>
+      <select id="pr" aria-label="Priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+      <input type="date" id="du" aria-label="Due date">
+      <button class="btn p" type="submit">Add task</button>
+    </form>
+    <div class="bar">
+      <div class="tabs" role="group" aria-label="Filter tasks">
+        <button class="btn" data-f="all" aria-pressed="true" type="button">All</button>
+        <button class="btn" data-f="active" aria-pressed="false" type="button">Active</button>
+        <button class="btn" data-f="done" aria-pressed="false" type="button">Completed</button>
+      </div>
+      <span class="count" id="ct" aria-live="polite"></span>
+    </div>
+    <ul id="ls"></ul>
+    <div class="foot"><button class="btn" id="cl" type="button">Clear completed</button></div>
+  </main>
+</div>
+<script>
+(function(){
+  var R=document.documentElement,KEY='todo.tasks.v1',tasks=[],filter='all',editing=null;
+  var ls=document.getElementById('ls'),ct=document.getElementById('ct');
+  try{var th=localStorage.getItem('theme');if(th)R.setAttribute('data-theme',th)}catch(e){}
+  document.getElementById('tg').onclick=function(){
+    var c=R.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';
+    R.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}
+  };
+  function load(){try{var s=localStorage.getItem(KEY);tasks=s?JSON.parse(s):[];if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){}}
+  function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+  function fmt(d){var p=d.split('-');return new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function render(){
+    ls.textContent='';
+    var shown=tasks.filter(function(t){return filter==='all'||(filter==='done')===t.done});
+    shown.forEach(function(t){
+      var li=el('li',t.done?'done':'');
+      var cb=el('input');cb.type='checkbox';cb.checked=t.done;cb.setAttribute('aria-label','Mark "'+t.text+'" as complete');
+      cb.onchange=function(){t.done=cb.checked;save();render()};
+      li.appendChild(cb);
+      if(editing===t.id){
+        var box=el('div','edit'),ti=el('input');ti.type='text';ti.value=t.text;ti.maxLength=120;ti.setAttribute('aria-label','Edit task');
+        var ps=el('select');['high','medium','low'].forEach(function(v){var o=el('option',null,v[0].toUpperCase()+v.slice(1));o.value=v;if(v===t.pri)o.selected=true;ps.appendChild(o)});
+        ps.setAttribute('aria-label','Edit priority');
+        var di=el('input');di.type='date';di.value=t.due||'';di.setAttribute('aria-label','Edit due date');
+        var ok=el('button','btn p','Save');ok.type='button';var no=el('button','btn','Cancel');no.type='button';
+        function commit(){var v=ti.value.trim();if(!v){ti.focus();return}t.text=v;t.pri=ps.value;t.due=di.value;editing=null;save();render()}
+        ok.onclick=commit;no.onclick=function(){editing=null;render()};
+        ti.onkeydown=function(e){if(e.key==='Enter')commit();if(e.key==='Escape'){editing=null;render()}};
+        box.appendChild(ti);box.appendChild(ps);box.appendChild(di);box.appendChild(ok);box.appendChild(no);li.appendChild(box);
+        setTimeout(function(){ti.focus()},0);
+      }else{
+        var m=el('div','m');m.appendChild(el('div','t',t.text));
+        var meta=el('div','meta');meta.appendChild(el('span','pri '+t.pri,t.pri[0].toUpperCase()+t.pri.slice(1)));
+        if(t.due){var od=!t.done&&t.due<today();meta.appendChild(el('span',od?'over':'',(od?'Overdue: ':'Due ')+fmt(t.due)))}
+        m.appendChild(meta);li.appendChild(m);
+        var a=el('div','act'),e=el('button','ic','Edit'),d=el('button','ic','Delete');e.type=d.type='button';
+        e.setAttribute('aria-label','Edit "'+t.text+'"');d.setAttribute('aria-label','Delete "'+t.text+'"');
+        e.onclick=function(){editing=t.id;render()};
+        d.onclick=function(){tasks=tasks.filter(function(x){return x.id!==t.id});save();render()};
+        a.appendChild(e);a.appendChild(d);li.appendChild(a);
+      }
+      ls.appendChild(li);
+    });
+    if(!shown.length){var li=el('li','empty',tasks.length?'Nothing in this view.':'No tasks yet. Add your first one above.');li.style.display='block';ls.appendChild(li)}
+    var left=tasks.filter(function(t){return!t.done}).length;
+    ct.textContent=left+' task'+(left===1?'':'s')+' left · '+tasks.length+' total';
+    document.getElementById('cl').hidden=!tasks.some(function(t){return t.done});
+  }
+  document.getElementById('f').onsubmit=function(e){
+    e.preventDefault();var i=document.getElementById('in'),v=i.value.trim();if(!v)return;
+    tasks.unshift({id:Date.now()+Math.random(),text:v,done:false,pri:document.getElementById('pr').value,due:document.getElementById('du').value});
+    i.value='';document.getElementById('du').value='';save();render();i.focus();
+  };
+  document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
+    filter=b.dataset.f;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
+  document.getElementById('cl').onclick=function(){tasks=tasks.filter(function(t){return!t.done});save();render()};
+  load();render();
+})();
+</script>
+</body>
+</html>
